@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RJ AI VIDEO STUDIO</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d32;--accent:#8b5cf6;--muted:#aab4ca}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1020,#17112b);color:#f8fafc;font:16px system-ui,Arial,sans-serif}
+header{padding:25px 18px;text-align:center;background:#11182b;border-bottom:1px solid #303b55}
+.logo{font-weight:900;letter-spacing:1px;font-size:clamp(23px,6vw,34px)}.logo span{color:#a78bfa}
+header p{color:var(--muted);margin:8px 0 0;font-size:14px}
+main{max-width:760px;margin:22px auto;padding:0 14px 40px}
+.card{background:var(--panel);border:1px solid #303b55;border-radius:17px;padding:18px;margin-bottom:16px;box-shadow:0 12px 35px #0003}
+h2{font-size:19px;margin:0 0 12px}label{display:block;color:#dbe3f3;font-weight:650;margin:12px 0 7px}
+textarea,input,select{width:100%;border:1px solid #44516d;border-radius:11px;background:#0d1426;color:white;padding:12px;font:inherit}
+textarea{min-height:160px;resize:vertical}button{border:0;border-radius:11px;padding:12px 16px;background:var(--accent);color:white;font-weight:750;font-size:15px;margin-top:12px;width:100%;cursor:pointer}
+button.secondary{background:#27334d;border:1px solid #485675}.hint{font-size:13px;color:var(--muted);line-height:1.5}
+.scene{border:1px solid #3b4967;border-radius:12px;padding:13px;margin-top:12px;background:#10182a}
+.scene h3{margin:0 0 8px;font-size:16px}.scene p{white-space:pre-wrap;line-height:1.5;font-size:14px;color:#d8e0f0}
+.actions{display:flex;gap:8px}.actions button{flex:1}
+footer{text-align:center;color:#8e9ab2;font-size:12px;padding:10px}
+</style>
+</head>
+<body>
+<header><div class="logo">RJ <span>AI VIDEO STUDIO</span></div><p>Your story. Your scenes. Your AI video workflow.</p></header>
+<main>
+<section class="card">
+<h2>🎬 Gumawa ng scenes mula sa script</h2>
+<p class="hint">I-paste ang kuwento o script mo. Hahatiin ito ng tool sa maiikling eksena at gagawa ng starter visual prompts. Prototype ito: hindi pa ito direktang nagre-render ng video.</p>
+<label for="title">Pamagat ng video</label><input id="title" placeholder="Hal. Ang Misteryo sa Gubat">
+<label for="style">Video style</label>
+<select id="style"><option>Cinematic photorealistic</option><option>3D animated family story</option><option>Anime cinematic</option><option>Filipino drama</option><option>Horror supernatural</option></select>
+<label for="script">Ilagay ang script o kuwento</label>
+<textarea id="script" placeholder="Ilagay dito ang iyong kuwento. Maglagay ng bagong talata para sa bawat eksena."></textarea>
+<button onclick="makeScenes()">Gumawa ng scene prompts</button>
+</section>
+<section class="card" id="results" style="display:none">
+<h2>✨ Mga eksena mo</h2><p class="hint">Puwede mong kopyahin ang prompt ng bawat eksena at gamitin sa AI image/video tool.</p>
+<div id="sceneList"></div>
+<button class="secondary" onclick="copyAll()">Kopyahin lahat ng prompts</button>
+</section>
+<section class="card">
+<h2>ℹ️ Tungkol sa prototype</h2>
+<p class="hint">Unang bersyon ito ng RJ AI VIDEO STUDIO. Gumagana sa browser ang paghahati ng script at paggawa ng prompt templates. Para sa tunay na text-to-video, kailangan nating ikonekta sa isang AI video service; maaaring may free limits, credits o bayad iyon.</p>
+</section>
+</main>
+<footer>RJ AI VIDEO STUDIO · Prototype v1</footer>
+<script>
+let prompts=[];
+function makeScenes(){
+ const raw=document.getElementById('script').value.trim();
+ if(!raw){alert('Maglagay muna ng script o kuwento.');return;}
+ const title=document.getElementById('title').value.trim()||'Untitled Story';
+ const style=document.getElementById('style').value;
+ let parts=raw.split(/\n\s*\n|(?<=[.!?])\s+(?=[A-ZÀ-Ý0-9“"'(])/).map(x=>x.trim()).filter(Boolean);
+ if(parts.length===1 && parts[0].length>450){
+   const words=parts[0].split(/\s+/);parts=[];for(let i=0;i<words.length;i+=65)parts.push(words.slice(i,i+65).join(' '));
+ }
+ prompts=parts.map((p,i)=>({text:`${style}, cinematic composition, consistent characters and wardrobe, detailed Filipino setting, natural lighting, expressive emotions. Story: ${p} Title: ${title}. Scene ${i+1}.`}));
+ const list=document.getElementById('sceneList');list.innerHTML='';
+ prompts.forEach((p,i)=>{
+  const div=document.createElement('div');div.className='scene';
+  const h=document.createElement('h3');h.textContent=`Scene ${i+1}`;
+  const para=document.createElement('p');para.textContent=p.text;
+  const btn=document.createElement('button');btn.className='secondary';btn.textContent='Kopyahin ang prompt';
+  btn.onclick=()=>navigator.clipboard.writeText(p.text).then(()=>btn.textContent='Nakopya!').catch(()=>alert(p.text));
+  div.append(h,para,btn);list.appendChild(div);
+ });
+ document.getElementById('results').style.display='block';
+ document.getElementById('results').scrollIntoView({behavior:'smooth'});
+}
+function copyAll(){
+ const all=prompts.map((p,i)=>`SCENE ${i+1}\n${p.text}`).join('\n\n');
+ navigator.clipboard.writeText(all).then(()=>alert('Nakopya na ang lahat ng prompts.')).catch(()=>alert(all));
+}
+</script>
+</body>
+</html>
